@@ -1,11 +1,54 @@
+
+using Microsoft.EntityFrameworkCore;
+using SupportAgent.Api.Data;
+using SupportAgent.Api.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite("Data Source=support.db"));
+
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.EnsureCreatedAsync();
+
+    if (!await db.Tickets.AnyAsync())
+    {
+        db.Tickets.AddRange(
+            new Ticket
+            {
+                Title = "VPN kopplar ner vid hemarbete",
+                Description = "Användaren tappar anslutningen till företagets VPN var 15:e minut.",
+                Status = "Open",
+                Priority = "High",
+                CreatedBy = "anna.lind@foretag.se"
+            },
+            new Ticket
+            {
+                Title = "Behörighet till ekonomimapp på SharePoint",
+                Description = "Behöver läsbehörighet till Q4-rapporterna.",
+                Status = "InProgress",
+                Priority = "Medium",
+                CreatedBy = "erik.svensson@foretag.se"
+            },
+            new Ticket
+            {
+                Title = "Skrivaren på plan 2 har slut på toner",
+                Description = "Svart toner behöver bytas i skrivaren vid kaffemaskinen.",
+                Status = "Closed",
+                Priority = "Low",
+                CreatedBy = "maria.berg@foretag.se"
+            }
+        );
+        await db.SaveChangesAsync();
+    }
+}
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -14,28 +57,4 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
