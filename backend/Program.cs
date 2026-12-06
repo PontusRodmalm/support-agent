@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using SupportAgent.Api.Data;
 using SupportAgent.Api.Models;
+using SupportAgent.Api.Endpoints;
+using SupportAgent.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite("Data Source=support.db"));
+builder.Services.AddScoped<TicketService>();
 
 var app = builder.Build();
 
@@ -56,5 +59,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.MapTicketEndpoints();
 app.Run();
