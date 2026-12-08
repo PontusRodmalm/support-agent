@@ -34,3 +34,4 @@ public record CreateTicketRequest(
     string? Priority,
     string? CreatedBy
 );
+

@@ -4,9 +4,8 @@ using SupportAgent.Api.Data;
 using SupportAgent.Api.Models;
 using SupportAgent.Api.Endpoints;
 using SupportAgent.Api.Services;
-using System.ClientModel;
 using Microsoft.Extensions.AI;
-using OpenAI;
+using Google.GenAI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,13 +19,10 @@ builder.Services.AddScoped<TicketService>();
 var geminiApiKey = builder.Configuration["Gemini:ApiKey"]
     ?? throw new InvalidOperationException("Gemini:ApiKey saknas i User Secrets.");
 
-var openAiClient = new OpenAIClient(
-    new ApiKeyCredential(geminiApiKey),
-    new OpenAIClientOptions { Endpoint = new Uri("https://generativelanguage.googleapis.com/v1beta/openai/") }
-);
+var geminiClient = new Client(apiKey: geminiApiKey);
 
 builder.Services.AddChatClient(
-    openAiClient.GetChatClient("gemini-3.5-flash-lite").AsIChatClient()
+    geminiClient.AsIChatClient("gemini-3.5-flash-lite")
 ).UseFunctionInvocation();
 
 var app = builder.Build();

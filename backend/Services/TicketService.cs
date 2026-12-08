@@ -42,4 +42,15 @@ public class TicketService(AppDbContext db)
 
         return ticket;
     }
+
+    public async Task<Ticket?> UpdateTicketStatusAsync(int id, string newStatus)
+    {
+        var ticket = await db.Tickets.FindAsync(id);
+        if (ticket is null) return null;
+
+        ticket.Status = newStatus;
+        await db.SaveChangesAsync();
+
+        return ticket;
+    }
 }
